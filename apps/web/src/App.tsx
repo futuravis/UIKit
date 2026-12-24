@@ -1,6 +1,6 @@
 import { TOKEN_CATEGORIES, type Theme, type ThemeSummary, type TokenCategory, type TokenValue } from "@uikit/api-contract";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { api } from "./api";
+import { api, getToken, setToken } from "./api";
 
 function Preview({ theme }: { theme: Theme }) {
   const { color: c, spacing: s, radius: r, fontSize: f } = theme.tokens;
@@ -54,6 +54,7 @@ export function App() {
   const [selected, setSelected] = useState("light");
   const [theme, setTheme] = useState<Theme>();
   const [error, setError] = useState<string>();
+  const [token, setTokenState] = useState(getToken());
 
   const guard = useCallback(async (fn: () => Promise<void>) => {
     try {
@@ -105,6 +106,16 @@ export function App() {
             </option>
           ))}
         </select>
+        <input
+          type="password"
+          aria-label="API token"
+          placeholder="API token (for edits)"
+          value={token}
+          onChange={(e) => {
+            setTokenState(e.target.value);
+            setToken(e.target.value);
+          }}
+        />
         <button onClick={newTheme}>Duplicate as new theme</button>
         <button onClick={removeTheme} disabled={theme?.isDefault}>
           Delete theme

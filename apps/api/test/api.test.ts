@@ -3,11 +3,14 @@ import { buildApp } from "../src/app.js";
 import { migrate, openDatabase } from "../src/db.js";
 import { seed } from "../src/seed.js";
 
-function setup() {
+const TOKEN = "test-token";
+const auth = { authorization: `Bearer ${TOKEN}` };
+
+function setup(options: { apiToken?: string } = { apiToken: TOKEN }) {
   const db = openDatabase(":memory:");
   migrate(db);
   seed(db);
-  return buildApp(db);
+  return buildApp(db, options);
 }
 
 describe("themes API", () => {
@@ -36,37 +39,66 @@ describe("themes API", () => {
   });
 
   it("updates a token and rejects invalid values", async () => {
-    const ok = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/color/primary", payload: { value: "#112233" } });
+    const ok = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/color/primary", headers: auth, payload: { value: "#112233" } });
     expect(ok.statusCode).toBe(204);
     expect((await app.inject("/api/themes/light")).json().tokens.color.primary).toBe("#112233");
 
-    const badColor = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/color/primary", payload: { value: 12 } });
+    const badColor = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/color/primary", headers: auth, payload: { value: 12 } });
     expect(badColor.statusCode).toBe(400);
-    const badNumber = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/spacing/md", payload: { value: "#FFFFFF" } });
+    const badNumber = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/spacing/md", headers: auth, payload: { value: "#FFFFFF" } });
     expect(badNumber.statusCode).toBe(400);
   });
 
   it("creates a theme by copying another, and rejects duplicates", async () => {
-    const created = await app.inject({ method: "POST", url: "/api/themes", payload: { name: "brand", copyFrom: "dark" } });
+    const created = await app.inject({ method: "POST", url: "/api/themes", headers: auth, payload: { name: "brand", copyFrom: "dark" } });
     expect(created.statusCode).toBe(201);
     expect(created.json().tokens.color.background).toBe("#000000");
-    const dup = await app.inject({ method: "POST", url: "/api/themes", payload: { name: "brand" } });
+    const dup = await app.inject({ method: "POST", url: "/api/themes", headers: auth, payload: { name: "brand" } });
     expect(dup.statusCode).toBe(409);
   });
 
   it("protects the default theme from deletion", async () => {
-    expect((await app.inject({ method: "DELETE", url: "/api/themes/light" })).statusCode).toBe(409);
-    expect((await app.inject({ method: "DELETE", url: "/api/themes/dark" })).statusCode).toBe(204);
+    expect((await app.inject({ method: "DELETE", url: "/api/themes/light", headers: auth })).statusCode).toBe(409);
+    expect((await app.inject({ method: "DELETE", url: "/api/themes/dark", headers: auth })).statusCode).toBe(204);
   });
 
   it("deletes a token and 404s on a missing one", async () => {
     const url = "/api/themes/light/tokens/radius/sm";
-    expect((await app.inject({ method: "DELETE", url })).statusCode).toBe(204);
-    expect((await app.inject({ method: "DELETE", url })).statusCode).toBe(404);
+    expect((await app.inject({ method: "DELETE", url, headers: auth })).statusCode).toBe(204);
+    expect((await app.inject({ method: "DELETE", url, headers: auth })).statusCode).toBe(404);
   });
 
   it("lists the component catalog", async () => {
     const list = (await app.inject("/api/components")).json();
     expect(list.map((c: { name: string }) => c.name)).toEqual(["Badge", "Button", "Card", "TextField"]);
+  });
+});
+
+describe("write authentication", () => {
+  const write = { method: "PUT" as const, url: "/api/themes/light/tokens/color/primary", payload: { value: "#112233" } };
+
+  it("rejects writes without a token", async () => {
+    const app = setup();
+    expect((await app.inject(write)).statusCode).toBe(401);
+    expect((await app.inject("/api/themes/light")).json().tokens.color.primary).toBe("#0A84FF");
+  });
+
+  it("rejects writes with a wrong token", async () => {
+    const res = await setup().inject({ ...write, headers: { authorization: "Bearer nope" } });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("accepts writes with the right token", async () => {
+    expect((await setup().inject({ ...write, headers: auth })).statusCode).toBe(204);
+  });
+
+  it("keeps reads public", async () => {
+    expect((await setup().inject("/api/themes")).statusCode).toBe(200);
+  });
+
+  it("fails closed with 503 when no token is configured", async () => {
+    const app = setup({});
+    expect((await app.inject({ ...write, headers: auth })).statusCode).toBe(503);
+    expect((await app.inject("/api/themes")).statusCode).toBe(200);
   });
 });

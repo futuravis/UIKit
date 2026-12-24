@@ -1,8 +1,15 @@
 import { Theme, ThemeSummary, type TokenCategory, type TokenValue } from "@uikit/api-contract";
 import { z } from "zod";
 
+const TOKEN_KEY = "uikit.apiToken";
+export const getToken = () => sessionStorage.getItem(TOKEN_KEY) ?? "";
+export const setToken = (token: string) => (token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY));
+
 async function request(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...init });
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token && init?.method && init.method !== "GET") headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(path, { ...init, headers });
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     throw new Error(body.error ?? `Request failed (${res.status})`);

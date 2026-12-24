@@ -12,6 +12,7 @@ Commands from the repo root:
 - `npm run test:ios` needs Xcode (XCTest). It does not run with Command Line Tools alone.
 
 Conventions:
+- Write endpoints (`POST`/`PUT`/`DELETE` under `/api`) require `Authorization: Bearer $API_TOKEN`; reads are public. `buildApp(db, { apiToken })` takes the token as an option.
 - Validate all request input with the contract schemas. Use parameterized SQL only.
 - Run typecheck and tests before declaring a change done.
 - Use the OpenSpec workflow for new features: propose, apply, archive. See `workflow.md`.

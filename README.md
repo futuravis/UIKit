@@ -45,4 +45,13 @@ Checks: `npm run typecheck`, `npm test`, `npm run build`. iOS: `npm run test:ios
 | `DELETE /api/themes/:name/tokens/:category/:token` | Remove a token |
 | `GET /api/components` | Component catalog |
 
-The API has no authentication. Run it on localhost or behind your own auth before exposing it.
+## Authentication
+
+`GET` endpoints are public. `POST`, `PUT` and `DELETE` need `Authorization: Bearer <API_TOKEN>`.
+`npm run dev:api` uses `dev-token` when `API_TOKEN` is unset; paste it into the admin's token field to edit.
+With no token configured (any other way of starting the server), writes return 503. Serve over HTTPS in production.
+
+```sh
+curl -X PUT -H "Authorization: Bearer dev-token" -H "content-type: application/json" \
+  -d '{"value":"#112233"}' localhost:3000/api/themes/light/tokens/color/primary
+```
