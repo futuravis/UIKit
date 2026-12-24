@@ -84,7 +84,7 @@ function TokenRow(props: { category: TokenCategory; name: string; value: TokenVa
       {category === "color" && (
         <input type="color" value={draft.slice(0, 7)} onChange={(e) => setDraft(e.target.value.toUpperCase())} onBlur={commit} />
       )}
-      <input value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()} />
+      <input value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
     </label>
   );
 }
