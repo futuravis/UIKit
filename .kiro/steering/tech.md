@@ -14,4 +14,4 @@ Commands from the repo root:
 Conventions:
 - Validate all request input with the contract schemas. Use parameterized SQL only.
 - Run typecheck and tests before declaring a change done.
-- Use the OpenSpec workflow for new features: propose, apply, archive.
+- Use the OpenSpec workflow for new features: propose, apply, archive. See `workflow.md`.

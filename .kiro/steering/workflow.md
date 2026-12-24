@@ -1,0 +1,34 @@
+# Workflow
+
+How Kiro works in this repo. The owner wants autonomous, step-by-step delivery without routine approval prompts.
+
+## Autonomy
+- Proceed with the next logical step. Do not ask for permission for routine work: edits, installs, tests, commits, pushes to `main`, CI fixes, dependency updates.
+- State assumptions in the final report instead of asking up front. Pick the conventional option when the choice is minor.
+- Stop and ask only for: deleting data or branches that hold unmerged work, force-pushing or rewriting history, spending money or creating paid cloud resources, sharing secrets, or anything that needs credentials Kiro does not have.
+- Never claim something works without running it. Mark anything that could not be run (for example Xcode builds) as unverified.
+
+## Delivery loop for each feature
+1. **Propose**: `openspec new change <kebab-name>`. Write `proposal.md` (layers affected, out of scope), `design.md` when there is a real decision, delta specs under `specs/`, and `tasks.md` with a verification step per layer.
+2. **Apply**: implement the tasks in order and tick them off. Contract first, then DB, API, web, iOS.
+3. **Verify**: `npm run typecheck && npm test && npm run build`. For Swift run `swift build --package-path packages/design-system-ios`, plus `npm run test:ios` when Xcode exists.
+4. **Archive**: `openspec archive <name> --yes` so the delta specs merge into `openspec/specs/`.
+5. **Commit and push**: one commit per feature on `main`, then confirm CI passes with `gh run list`. Fix CI failures before starting the next feature.
+
+Small fixes (typos, config, docs) skip the OpenSpec change but still get verified and committed.
+
+## Commits
+- Imperative subject under 72 characters, for example `Add bearer token auth to write endpoints`.
+- Author is the configured git identity. Do not change git config or rewrite pushed history.
+- Never commit `.env`, databases, build output, or secrets.
+
+## Reporting
+- End each feature with what changed, what was verified, what was not, and the next item in the roadmap.
+
+## Roadmap
+Work through these in order unless told otherwise.
+1. API authentication for write endpoints
+2. Repo hygiene: LICENSE, branch protection, Dependabot, contribution notes
+3. More components: TextField, Toggle, Avatar (iOS package and web preview)
+4. Showcase app on a simulator (needs Xcode)
+5. Deployment (needs hosting accounts and a Postgres decision)
