@@ -13,7 +13,7 @@ How Kiro works in this repo. The owner wants autonomous, step-by-step delivery w
 2. **Apply**: implement the tasks in order and tick them off. Contract first, then DB, API, web, iOS.
 3. **Verify**: `npm run typecheck && npm test && npm run build`. For Swift run `swift build --package-path packages/design-system-ios`, plus `npm run test:ios` when Xcode exists.
 4. **Archive**: `openspec archive <name> --yes` so the delta specs merge into `openspec/specs/`.
-5. **Commit and push**: one commit per feature on `main`, then confirm CI passes with `gh run list`. Fix CI failures before starting the next feature.
+5. **Commit and push**: one commit per feature on `main`, then check CI. The `gh` CLI is denied by a workspace permission rule, so do not run it. If CI status cannot be read another way, say so in the report. Fix CI failures before starting the next feature.
 
 Small fixes (typos, config, docs) skip the OpenSpec change but still get verified and committed.
 
@@ -28,7 +28,7 @@ Small fixes (typos, config, docs) skip the OpenSpec change but still get verifie
 ## Roadmap
 Work through these in order unless told otherwise.
 1. API authentication for write endpoints
-2. Repo hygiene: LICENSE, branch protection, Dependabot, contribution notes
+2. Repo hygiene: LICENSE, Dependabot, contribution notes (done). Branch protection needs `gh` or the GitHub web UI.
 3. More components: TextField, Toggle, Avatar (iOS package and web preview)
 4. Showcase app on a simulator (needs Xcode)
 5. Deployment (needs hosting accounts and a Postgres decision)

@@ -55,3 +55,7 @@ With no token configured (any other way of starting the server), writes return 5
 curl -X PUT -H "Authorization: Bearer dev-token" -H "content-type: application/json" \
   -d '{"value":"#112233"}' localhost:3000/api/themes/light/tokens/color/primary
 ```
+
+## License
+
+[MIT](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute.
