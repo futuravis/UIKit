@@ -21,7 +21,9 @@ const components = [
   ["Button", "Primary and secondary actions with loading and disabled states.", "stable"],
   ["Card", "Surface container with border and corner radius from tokens.", "stable"],
   ["Badge", "Small status label using semantic colors.", "stable"],
-  ["TextField", "Single-line text input with label and error state.", "beta"],
+  ["TextField", "Single-line text input with label and error state.", "stable"],
+  ["Toggle", "On/off switch with a label, tinted with the primary color.", "stable"],
+  ["Avatar", "Circular identity badge showing the initials of a name.", "stable"],
 ] as const;
 
 /** Idempotent: inserts the default themes and component catalog only when missing. */

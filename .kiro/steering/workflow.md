@@ -29,6 +29,6 @@ Small fixes (typos, config, docs) skip the OpenSpec change but still get verifie
 Work through these in order unless told otherwise.
 1. API authentication for write endpoints
 2. Repo hygiene: LICENSE, Dependabot, contribution notes (done). Branch protection needs `gh` or the GitHub web UI.
-3. More components: TextField, Toggle, Avatar (iOS package and web preview)
+3. More components: TextField, Toggle, Avatar (done)
 4. Showcase app on a simulator (needs Xcode)
 5. Deployment (needs hosting accounts and a Postgres decision)

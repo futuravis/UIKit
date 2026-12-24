@@ -68,9 +68,14 @@ describe("themes API", () => {
     expect((await app.inject({ method: "DELETE", url, headers: auth })).statusCode).toBe(404);
   });
 
+  it("marks TextField stable", async () => {
+    const list = (await app.inject("/api/components")).json() as { name: string; status: string }[];
+    expect(list.find((c) => c.name === "TextField")?.status).toBe("stable");
+  });
+
   it("lists the component catalog", async () => {
     const list = (await app.inject("/api/components")).json();
-    expect(list.map((c: { name: string }) => c.name)).toEqual(["Badge", "Button", "Card", "TextField"]);
+    expect(list.map((c: { name: string }) => c.name)).toEqual(["Avatar", "Badge", "Button", "Card", "TextField", "Toggle"]);
   });
 });
 

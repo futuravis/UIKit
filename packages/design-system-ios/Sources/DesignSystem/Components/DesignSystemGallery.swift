@@ -3,6 +3,8 @@ import SwiftUI
 /// One screen that shows every component. Drop it into any app to preview the active theme.
 public struct DesignSystemGallery: View {
     @EnvironmentObject private var store: ThemeStore
+    @State private var name = ""
+    @State private var notifications = true
 
     public init() {}
 
@@ -27,6 +29,16 @@ public struct DesignSystemGallery: View {
                         HStack(spacing: theme.spacing("sm")) {
                             DSButton("Primary") {}
                             DSButton("Secondary", style: .secondary) {}
+                        }
+                    }
+                }
+                DSCard {
+                    VStack(alignment: .leading, spacing: theme.spacing("md")) {
+                        DSTextField("Name", text: $name, placeholder: "Your name", error: name.count > 20 ? "Keep it under 20 characters" : nil)
+                        DSToggle("Notifications", isOn: $notifications)
+                        HStack(spacing: theme.spacing("sm")) {
+                            DSAvatar(name: name.isEmpty ? "Siva Ram" : name)
+                            DSAvatar(name: "Design System", size: 56)
                         }
                     }
                 }

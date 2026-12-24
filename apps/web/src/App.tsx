@@ -1,8 +1,13 @@
-import { TOKEN_CATEGORIES, type Theme, type ThemeSummary, type TokenCategory, type TokenValue } from "@uikit/api-contract";
+import { TOKEN_CATEGORIES, type ComponentInfo, type Theme, type ThemeSummary, type TokenCategory, type TokenValue } from "@uikit/api-contract";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { api, getToken, setToken } from "./api";
 
-function Preview({ theme }: { theme: Theme }) {
+function initials(name: string): string {
+  const letters = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]);
+  return letters.length ? letters.join("").toUpperCase() : "?";
+}
+
+function Preview({ theme, components }: { theme: Theme; components: ComponentInfo[] }) {
   const { color: c, spacing: s, radius: r, fontSize: f } = theme.tokens;
   const px = (n: number | undefined) => `${n ?? 0}px`;
   const style: CSSProperties = { background: c.background, padding: px(s.lg), borderRadius: px(r.lg), color: c.textPrimary };
@@ -26,6 +31,41 @@ function Preview({ theme }: { theme: Theme }) {
           ))}
         </div>
       </div>
+      <div style={{ background: c.surface, border: `1px solid ${c.border}`, borderRadius: px(r.md), padding: px(s.md), display: "grid", gap: px(s.md) }}>
+        <label style={{ display: "grid", gap: px(s.xs), fontSize: px(f.caption), color: c.textSecondary }}>
+          Name
+          <input
+            readOnly
+            value="Siva Ram"
+            style={{ font: "inherit", fontSize: px(f.body), color: c.textPrimary, background: c.surface, border: `1px solid ${c.border}`, borderRadius: px(r.md), padding: px(s.sm) }}
+          />
+        </label>
+        <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: px(f.body) }}>
+          Notifications
+          <span style={{ width: 44, height: 26, borderRadius: 13, background: c.primary, position: "relative", display: "inline-block" }}>
+            <span style={{ position: "absolute", right: 3, top: 3, width: 20, height: 20, borderRadius: 10, background: c.onPrimary }} />
+          </span>
+        </label>
+        <div style={{ display: "flex", gap: px(s.sm) }}>
+          {[40, 56].map((size) => (
+            <span
+              key={size}
+              style={{ width: size, height: size, borderRadius: "50%", background: c.primary, color: c.onPrimary, display: "grid", placeItems: "center", fontSize: size * 0.4, fontWeight: 600 }}
+            >
+              {initials(size === 40 ? "Siva Ram" : "Design System")}
+            </span>
+          ))}
+        </div>
+      </div>
+      <h3 style={{ fontSize: px(f.title), margin: `${px(s.lg)} 0 ${px(s.sm)}` }}>Components</h3>
+      <ul style={{ margin: 0, padding: 0, listStyle: "none", fontSize: px(f.body) }}>
+        {components.map((comp) => (
+          <li key={comp.name} style={{ display: "flex", justifyContent: "space-between", padding: `${px(s.xs)} 0`, borderBottom: `1px solid ${c.border}` }}>
+            <span>{comp.name}</span>
+            <span style={{ color: comp.status === "stable" ? c.success : c.warning, fontSize: px(f.caption) }}>{comp.status}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -53,6 +93,7 @@ export function App() {
   const [themes, setThemes] = useState<ThemeSummary[]>([]);
   const [selected, setSelected] = useState("light");
   const [theme, setTheme] = useState<Theme>();
+  const [components, setComponents] = useState<ComponentInfo[]>([]);
   const [error, setError] = useState<string>();
   const [token, setTokenState] = useState(getToken());
 
@@ -68,6 +109,7 @@ export function App() {
   const loadThemes = useCallback(() => guard(async () => setThemes(await api.listThemes())), [guard]);
   const loadTheme = useCallback(() => guard(async () => setTheme(await api.getTheme(selected))), [guard, selected]);
 
+  useEffect(() => void guard(async () => setComponents(await api.listComponents())), [guard]);
   useEffect(() => void loadThemes(), [loadThemes]);
   useEffect(() => void loadTheme(), [loadTheme]);
 
@@ -134,7 +176,7 @@ export function App() {
               </fieldset>
             ))}
           </section>
-          <Preview theme={theme} />
+          <Preview theme={theme} components={components} />
         </div>
       )}
     </main>

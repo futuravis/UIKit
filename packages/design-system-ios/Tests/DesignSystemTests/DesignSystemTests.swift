@@ -36,4 +36,12 @@ final class DesignSystemTests: XCTestCase {
         XCTAssertEqual(empty.hex("surface"), Theme.light.hex("surface"))
         XCTAssertEqual(empty.spacing("lg"), 24)
     }
+
+    func testAvatarInitials() {
+        XCTAssertEqual(DSAvatar.initials(from: "Siva Ram"), "SR")
+        XCTAssertEqual(DSAvatar.initials(from: "madonna"), "M")
+        XCTAssertEqual(DSAvatar.initials(from: "  ada   lovelace byron "), "AL")
+        XCTAssertEqual(DSAvatar.initials(from: "   "), "?")
+        XCTAssertEqual(DSAvatar.initials(from: ""), "?")
+    }
 }

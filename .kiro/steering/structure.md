@@ -7,7 +7,7 @@ npm workspaces for TypeScript. The Swift package and iOS app sit outside the npm
 | `packages/api-contract` | zod schemas and types shared by the API and web. Source of truth for the HTTP contract. |
 | `apps/api` | Fastify API. `migrations/` holds ordered SQL files. `src/repo.ts` holds all SQL. `src/app.ts` holds routes only. |
 | `apps/web` | Vite + React admin. Talks to the API through `src/api.ts`, which parses responses with the contract. |
-| `packages/design-system-ios` | Swift package: `Theme` models, `ThemeClient`, `ThemeStore`, `DS*` components. |
+| `packages/design-system-ios` | Swift package: `Theme` models, `ThemeClient`, `ThemeStore`, `DS*` components (Button, Card, Badge, TextField, Toggle, Avatar). |
 | `apps/ios-showcase` | XcodeGen spec and app source. The `.xcodeproj` is generated, not committed. |
 | `openspec/` | Specs (current behavior) and changes (proposed work). |
 

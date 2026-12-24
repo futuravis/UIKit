@@ -1,4 +1,4 @@
-import { Theme, ThemeSummary, type TokenCategory, type TokenValue } from "@uikit/api-contract";
+import { ComponentInfo, Theme, ThemeSummary, type TokenCategory, type TokenValue } from "@uikit/api-contract";
 import { z } from "zod";
 
 const TOKEN_KEY = "uikit.apiToken";
@@ -19,6 +19,7 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 
 export const api = {
   listThemes: async () => z.array(ThemeSummary).parse(await (await request("/api/themes")).json()),
+  listComponents: async () => z.array(ComponentInfo).parse(await (await request("/api/components")).json()),
   getTheme: async (name: string) => Theme.parse(await (await request(`/api/themes/${name}`)).json()),
   createTheme: async (name: string, copyFrom?: string) =>
     Theme.parse(await (await request("/api/themes", { method: "POST", body: JSON.stringify({ name, copyFrom }) })).json()),
