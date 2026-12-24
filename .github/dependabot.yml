@@ -6,6 +6,10 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Keep Node types on the runtime major (.nvmrc is 22).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: swift
     directory: /packages/design-system-ios
     schedule: { interval: weekly }

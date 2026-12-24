@@ -1,8 +1,8 @@
 # Tech and commands
 
-- Node 22+ (`.nvmrc`), TypeScript strict, ESM. Swift 5.9 tools, SwiftUI, iOS 16+.
-- API: Fastify 5, zod 4, better-sqlite3 (SQLite). Tests: vitest with `app.inject` and an in-memory database.
-- Web: React 18, Vite.
+- Node 22+ (`.nvmrc`), TypeScript 7 strict, ESM. Keep `@types/node` on major 22. Swift 5.9 tools, SwiftUI, iOS 16+.
+- API: Fastify 5, zod 4, better-sqlite3 13 (SQLite). Tests: vitest with `app.inject` and an in-memory database.
+- Web: React 19, Vite 8.
 
 Commands from the repo root:
 - `npm install`
