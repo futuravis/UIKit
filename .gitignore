@@ -16,7 +16,6 @@ xcuserdata/
 # Swift Package Manager
 .build/
 .swiftpm/
-Packages/
 
 # CocoaPods
 Pods/
@@ -34,3 +33,17 @@ fastlane/test_output
 .env
 *.p12
 *.mobileprovision
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+data/
+Showcase.xcodeproj/

@@ -1,0 +1,17 @@
+# Tech and commands
+
+- Node 22+ (`.nvmrc`), TypeScript strict, ESM. Swift 5.9 tools, SwiftUI, iOS 16+.
+- API: Fastify 5, zod 4, better-sqlite3 (SQLite). Tests: vitest with `app.inject` and an in-memory database.
+- Web: React 18, Vite.
+
+Commands from the repo root:
+- `npm install`
+- `npm run db:seed` creates `data/uikit.db`, applies migrations, and seeds themes.
+- `npm run dev:api` serves on :3000. `npm run dev:web` serves on :5173 and proxies `/api`.
+- `npm run typecheck`, `npm test`, `npm run build`
+- `npm run test:ios` needs Xcode (XCTest). It does not run with Command Line Tools alone.
+
+Conventions:
+- Validate all request input with the contract schemas. Use parameterized SQL only.
+- Run typecheck and tests before declaring a change done.
+- Use the OpenSpec workflow for new features: propose, apply, archive.

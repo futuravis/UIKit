@@ -1,0 +1,72 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { buildApp } from "../src/app.js";
+import { migrate, openDatabase } from "../src/db.js";
+import { seed } from "../src/seed.js";
+
+function setup() {
+  const db = openDatabase(":memory:");
+  migrate(db);
+  seed(db);
+  return buildApp(db);
+}
+
+describe("themes API", () => {
+  let app: ReturnType<typeof setup>;
+  beforeEach(() => {
+    app = setup();
+  });
+
+  it("lists seeded themes with light as default", async () => {
+    const res = await app.inject("/api/themes");
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual([
+      { name: "dark", isDefault: false },
+      { name: "light", isDefault: true },
+    ]);
+  });
+
+  it("returns a theme with typed token values", async () => {
+    const theme = (await app.inject("/api/themes/light")).json();
+    expect(theme.tokens.color.primary).toBe("#0A84FF");
+    expect(theme.tokens.spacing.md).toBe(16);
+  });
+
+  it("returns 404 for an unknown theme", async () => {
+    expect((await app.inject("/api/themes/nope")).statusCode).toBe(404);
+  });
+
+  it("updates a token and rejects invalid values", async () => {
+    const ok = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/color/primary", payload: { value: "#112233" } });
+    expect(ok.statusCode).toBe(204);
+    expect((await app.inject("/api/themes/light")).json().tokens.color.primary).toBe("#112233");
+
+    const badColor = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/color/primary", payload: { value: 12 } });
+    expect(badColor.statusCode).toBe(400);
+    const badNumber = await app.inject({ method: "PUT", url: "/api/themes/light/tokens/spacing/md", payload: { value: "#FFFFFF" } });
+    expect(badNumber.statusCode).toBe(400);
+  });
+
+  it("creates a theme by copying another, and rejects duplicates", async () => {
+    const created = await app.inject({ method: "POST", url: "/api/themes", payload: { name: "brand", copyFrom: "dark" } });
+    expect(created.statusCode).toBe(201);
+    expect(created.json().tokens.color.background).toBe("#000000");
+    const dup = await app.inject({ method: "POST", url: "/api/themes", payload: { name: "brand" } });
+    expect(dup.statusCode).toBe(409);
+  });
+
+  it("protects the default theme from deletion", async () => {
+    expect((await app.inject({ method: "DELETE", url: "/api/themes/light" })).statusCode).toBe(409);
+    expect((await app.inject({ method: "DELETE", url: "/api/themes/dark" })).statusCode).toBe(204);
+  });
+
+  it("deletes a token and 404s on a missing one", async () => {
+    const url = "/api/themes/light/tokens/radius/sm";
+    expect((await app.inject({ method: "DELETE", url })).statusCode).toBe(204);
+    expect((await app.inject({ method: "DELETE", url })).statusCode).toBe(404);
+  });
+
+  it("lists the component catalog", async () => {
+    const list = (await app.inject("/api/components")).json();
+    expect(list.map((c: { name: string }) => c.name)).toEqual(["Badge", "Button", "Card", "TextField"]);
+  });
+});

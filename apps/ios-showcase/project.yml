@@ -1,0 +1,26 @@
+# Generate the Xcode project with: brew install xcodegen && xcodegen generate
+name: Showcase
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  DesignSystem:
+    path: ../../packages/design-system-ios
+targets:
+  Showcase:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: DesignSystem
+    info:
+      path: Sources/Info.plist
+      properties:
+        UILaunchScreen: {}
+        # Lets the simulator reach the local API over http://localhost
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.showcase
