@@ -1,22 +1,25 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
-import { migrate, openDatabase } from "../src/db.js";
-import { seed } from "../src/seed.js";
+import { createTestDb, type TestDb } from "./helpers.js";
 
 const TOKEN = "test-token";
 const auth = { authorization: `Bearer ${TOKEN}` };
 
-function setup(options: { apiToken?: string } = { apiToken: TOKEN }) {
-  const db = openDatabase(":memory:");
-  migrate(db);
-  seed(db);
-  return buildApp(db, options);
+let testDb: TestDb | undefined;
+afterEach(async () => {
+  await testDb?.cleanup();
+  testDb = undefined;
+});
+
+async function setup(options: { apiToken?: string } = { apiToken: TOKEN }) {
+  testDb = await createTestDb();
+  return buildApp(testDb.db, options);
 }
 
 describe("themes API", () => {
-  let app: ReturnType<typeof setup>;
-  beforeEach(() => {
-    app = setup();
+  let app: Awaited<ReturnType<typeof setup>>;
+  beforeEach(async () => {
+    app = await setup();
   });
 
   it("lists seeded themes with light as default", async () => {
@@ -49,12 +52,20 @@ describe("themes API", () => {
     expect(badNumber.statusCode).toBe(400);
   });
 
-  it("creates a theme by copying another, and rejects duplicates", async () => {
+  it("creates a theme by copying another, and rejects duplicates and missing sources", async () => {
     const created = await app.inject({ method: "POST", url: "/api/themes", headers: auth, payload: { name: "brand", copyFrom: "dark" } });
     expect(created.statusCode).toBe(201);
     expect(created.json().tokens.color.background).toBe("#000000");
     const dup = await app.inject({ method: "POST", url: "/api/themes", headers: auth, payload: { name: "brand" } });
     expect(dup.statusCode).toBe(409);
+    const missingSource = await app.inject({ method: "POST", url: "/api/themes", headers: auth, payload: { name: "other", copyFrom: "nope" } });
+    expect(missingSource.statusCode).toBe(404);
+  });
+
+  it("answers concurrent creates of the same theme with one 201 and the rest 409", async () => {
+    const create = () => app.inject({ method: "POST", url: "/api/themes", headers: auth, payload: { name: "race", copyFrom: "light" } });
+    const codes = (await Promise.all([create(), create(), create()])).map((r) => r.statusCode).sort();
+    expect(codes).toEqual([201, 409, 409]);
   });
 
   it("protects the default theme from deletion", async () => {
@@ -83,26 +94,28 @@ describe("write authentication", () => {
   const write = { method: "PUT" as const, url: "/api/themes/light/tokens/color/primary", payload: { value: "#112233" } };
 
   it("rejects writes without a token", async () => {
-    const app = setup();
+    const app = await setup();
     expect((await app.inject(write)).statusCode).toBe(401);
     expect((await app.inject("/api/themes/light")).json().tokens.color.primary).toBe("#0A84FF");
   });
 
   it("rejects writes with a wrong token", async () => {
-    const res = await setup().inject({ ...write, headers: { authorization: "Bearer nope" } });
-    expect(res.statusCode).toBe(401);
+    const app = await setup();
+    expect((await app.inject({ ...write, headers: { authorization: "Bearer nope" } })).statusCode).toBe(401);
   });
 
   it("accepts writes with the right token", async () => {
-    expect((await setup().inject({ ...write, headers: auth })).statusCode).toBe(204);
+    const app = await setup();
+    expect((await app.inject({ ...write, headers: auth })).statusCode).toBe(204);
   });
 
   it("keeps reads public", async () => {
-    expect((await setup().inject("/api/themes")).statusCode).toBe(200);
+    const app = await setup();
+    expect((await app.inject("/api/themes")).statusCode).toBe(200);
   });
 
   it("fails closed with 503 when no token is configured", async () => {
-    const app = setup({});
+    const app = await setup({});
     expect((await app.inject({ ...write, headers: auth })).statusCode).toBe(503);
     expect((await app.inject("/api/themes")).statusCode).toBe(200);
   });

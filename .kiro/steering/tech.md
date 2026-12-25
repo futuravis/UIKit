@@ -1,12 +1,14 @@
 # Tech and commands
 
 - Node 22+ (`.nvmrc`), TypeScript 7 strict, ESM. Keep `@types/node` on major 22. Swift 5.9 tools, SwiftUI, iOS 16+.
-- API: Fastify 5, zod 4, better-sqlite3 13 (SQLite). Tests: vitest with `app.inject` and an in-memory database.
+- API: Fastify 5, zod 4, PostgreSQL 18 through `pg` (Pool, `$n` parameters, no ORM). Repository functions are async.
+- Tests: vitest with `app.inject` against real Postgres. `test/helpers.ts` `createTestDb()` makes a random schema in `TEST_DATABASE_URL` and drops it in `cleanup()`. Always await it in `beforeEach`/`afterEach`.
+- Local Postgres: Homebrew service `postgresql@18` on `localhost:5432`, databases `uikit` and `uikit_test`.
 - Web: React 19, Vite 8.
 
 Commands from the repo root:
 - `npm install`
-- `npm run db:seed` creates `data/uikit.db`, applies migrations, and seeds themes.
+- `npm run db:migrate` applies pending migrations to `DATABASE_URL` (default `postgres://localhost:5432/uikit`). `npm run db:seed` migrates and seeds themes.
 - `npm run dev:api` serves on :3000. `npm run dev:web` serves on :5173 and proxies `/api`.
 - `npm run typecheck`, `npm test`, `npm run build`
 - `npm run test:ios` needs Xcode (XCTest). It does not run with Command Line Tools alone.
@@ -15,4 +17,5 @@ Conventions:
 - Write endpoints (`POST`/`PUT`/`DELETE` under `/api`) require `Authorization: Bearer $API_TOKEN`; reads are public. `buildApp(db, { apiToken })` takes the token as an option.
 - Validate all request input with the contract schemas. Use parameterized SQL only.
 - Run typecheck and tests before declaring a change done.
+- Edit files with the file-edit tools, not ad-hoc `python3` scripts: `/usr/bin/python3` is an Xcode shim and fails silently while the Xcode license is unaccepted.
 - Use the OpenSpec workflow for new features: propose, apply, archive. See `workflow.md`.

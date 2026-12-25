@@ -1,4 +1,4 @@
-import type { Db } from "./db.js";
+import { type Db, withTransaction } from "./db.js";
 
 const light = {
   color: {
@@ -26,26 +26,32 @@ const components = [
   ["Avatar", "Circular identity badge showing the initials of a name.", "stable"],
 ] as const;
 
-/** Idempotent: inserts the default themes and component catalog only when missing. */
-export function seed(db: Db): void {
-  db.transaction(() => {
-    const insertTheme = db.prepare("INSERT OR IGNORE INTO themes (name, is_default) VALUES (?, ?)");
-    const themeId = db.prepare("SELECT id FROM themes WHERE name = ?");
-    const insertToken = db.prepare("INSERT OR IGNORE INTO tokens (theme_id, category, name, value) VALUES (?, ?, ?, ?)");
-
+/** Idempotent: inserts the default themes and component catalog only when missing. Never overwrites edits. */
+export async function seed(db: Db): Promise<void> {
+  await withTransaction(db, async (client) => {
     const themes = [
-      ["light", 1, light],
-      ["dark", 0, { ...light, color: darkColors }],
+      ["light", true, light],
+      ["dark", false, { ...light, color: darkColors }],
     ] as const;
     for (const [name, isDefault, tokens] of themes) {
-      insertTheme.run(name, isDefault);
-      const { id } = themeId.get(name) as { id: number };
+      await client.query("INSERT INTO themes (name, is_default) VALUES ($1, $2) ON CONFLICT (name) DO NOTHING", [name, isDefault]);
+      const { rows } = await client.query<{ id: number }>("SELECT id FROM themes WHERE name = $1", [name]);
+      const id = rows[0]!.id;
       for (const [category, values] of Object.entries(tokens)) {
-        for (const [token, value] of Object.entries(values)) insertToken.run(id, category, token, String(value));
+        for (const [token, value] of Object.entries(values)) {
+          await client.query(
+            "INSERT INTO tokens (theme_id, category, name, value) VALUES ($1, $2, $3, $4) ON CONFLICT (theme_id, category, name) DO NOTHING",
+            [id, category, token, String(value)],
+          );
+        }
       }
     }
-
-    const insertComponent = db.prepare("INSERT OR IGNORE INTO components (name, description, status) VALUES (?, ?, ?)");
-    for (const [name, description, status] of components) insertComponent.run(name, description, status);
-  })();
+    for (const [name, description, status] of components) {
+      await client.query("INSERT INTO components (name, description, status) VALUES ($1, $2, $3) ON CONFLICT (name) DO NOTHING", [
+        name,
+        description,
+        status,
+      ]);
+    }
+  });
 }

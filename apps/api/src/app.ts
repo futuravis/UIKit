@@ -41,11 +41,11 @@ export function buildApp(db: Db, options: AppOptions = {}) {
 
   app.post("/api/themes", async (req, reply) => {
     const body = CreateThemeRequest.parse(req.body);
-    return reply.code(201).send(repo.createTheme(body.name, body.copyFrom));
+    return reply.code(201).send(await repo.createTheme(body.name, body.copyFrom));
   });
 
   app.delete("/api/themes/:name", async (req, reply) => {
-    repo.deleteTheme(ThemeName.parse((req.params as { name: string }).name));
+    await repo.deleteTheme(ThemeName.parse((req.params as { name: string }).name));
     return reply.code(204).send();
   });
 
@@ -58,13 +58,13 @@ export function buildApp(db: Db, options: AppOptions = {}) {
     const { theme, category, token } = tokenParams(req.params);
     const { value } = SetTokenRequest.parse(req.body);
     tokenValueSchema(category).parse(value);
-    repo.setToken(theme, category, token, value);
+    await repo.setToken(theme, category, token, value);
     return reply.code(204).send();
   });
 
   app.delete("/api/themes/:name/tokens/:category/:token", async (req, reply) => {
     const { theme, category, token } = tokenParams(req.params);
-    repo.deleteToken(theme, category, token);
+    await repo.deleteToken(theme, category, token);
     return reply.code(204).send();
   });
 

@@ -1,7 +1,7 @@
 # Contributing
 
 ## Setup
-Node 22+ is required (`.nvmrc`). Then:
+Node 22+ (`.nvmrc`) and a running PostgreSQL with databases `uikit` and `uikit_test` are required (see the README). Then:
 
 ```sh
 npm install

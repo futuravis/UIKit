@@ -27,8 +27,8 @@ Small fixes (typos, config, docs) skip the OpenSpec change but still get verifie
 
 ## Roadmap
 Work through these in order unless told otherwise.
-1. API authentication for write endpoints
+1. API authentication for write endpoints (done)
 2. Repo hygiene: LICENSE, Dependabot, contribution notes (done). Branch protection needs `gh` or the GitHub web UI.
 3. More components: TextField, Toggle, Avatar (done)
-4. Showcase app on a simulator (needs Xcode)
-5. Deployment (needs hosting accounts). PostgreSQL 18 runs locally as a Homebrew service on `localhost:5432` with an empty `uikit` database; the app still uses SQLite until a Postgres migration change lands.
+4. Showcase app on a simulator. Xcode is installed at `/Applications/Xcode.app`; the owner must accept its license (`sudo xcodebuild -license accept`) before Swift or Xcode builds work.
+5. Deployment (needs hosting accounts). The API already runs on PostgreSQL 18, so any host with managed Postgres works.
