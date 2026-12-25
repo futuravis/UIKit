@@ -1,9 +1,14 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { CHATS, type Chat, type Message } from "./data";
-import { nowLabel } from "./lib";
+import { nowLabel, type ChatFilter } from "./lib";
 
 interface ChatStore {
   chats: Chat[];
+  /** Selected list filter and search text. Kept here so a window resize that rebuilds the screen does not reset them. */
+  filter: ChatFilter;
+  query: string;
+  setFilter(next: ChatFilter): void;
+  setQuery(next: string): void;
   markRead(id: string): void;
   send(id: string, text: string): void;
   receive(id: string, text: string, author?: string): void;
@@ -19,6 +24,8 @@ const nextId = () => `local-${Date.now()}-${seq++}`;
 export function ChatProvider({ children }: { children: ReactNode }) {
   const [chats, setChats] = useState<Chat[]>(CHATS);
   const [typing, setTypingMap] = useState<Record<string, boolean>>({});
+  const [filter, setFilter] = useState<ChatFilter>("all");
+  const [query, setQuery] = useState("");
 
   const update = useCallback((id: string, fn: (c: Chat) => Chat) => setChats((all) => all.map((c) => (c.id === id ? fn(c) : c))), []);
 
@@ -43,8 +50,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const setTyping = useCallback((id: string, on: boolean) => setTypingMap((t) => ({ ...t, [id]: on })), []);
 
   const store = useMemo<ChatStore>(
-    () => ({ chats, typing, markRead, send, receive, setTyping }),
-    [chats, typing, markRead, send, receive, setTyping],
+    () => ({ chats, typing, filter, query, setFilter, setQuery, markRead, send, receive, setTyping }),
+    [chats, typing, filter, query, markRead, send, receive, setTyping],
   );
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;

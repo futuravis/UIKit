@@ -20,7 +20,7 @@ PostgreSQL ── Fastify API ──┬── React admin (edit tokens, live pre
 | `static-native/ios/design-system` | Swift package: tokens, theme loading, SwiftUI components |
 | `openspec/` | Specs and change proposals (spec-driven workflow) |
 | `.kiro/steering/` | Project context for Kiro |
-| `docs/` | [Architecture, workflow and roadmap diagrams](docs/overview.md), [SwiftUI to Ionic plan](docs/plan.md) |
+| `docs/` | [Architecture, workflow and roadmap diagrams](docs/overview.md), [SwiftUI to Ionic plan](docs/plan.md), [Motion tokens](docs/motion.md) |
 
 ## Quick start
 

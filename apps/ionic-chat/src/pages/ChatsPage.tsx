@@ -1,15 +1,17 @@
 import {
-  IonButton, IonButtons, IonChip, IonContent, IonHeader, IonIcon, IonItem, IonItemOption, IonItemOptions, IonItemSliding,
+  IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonItem, IonItemOption, IonItemOptions, IonItemSliding,
   IonLabel, IonList, IonNote, IonPage, IonSearchbar, IonTitle, IonToolbar,
 } from "@ionic/react";
 import { addCircle, archiveOutline, cameraOutline, ellipsisHorizontal, ellipsisHorizontalCircleOutline, notificationsOff, pin } from "ionicons/icons";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { useMatch } from "react-router-dom";
+import { AnimatedTabs } from "../components/AnimatedTabs";
 import { Avatar } from "../components/Avatar";
 import { Ticks } from "../components/Ticks";
 import { filterChats, lastMessage, type ChatFilter } from "../lib";
 import { useChats } from "../store";
 import { useMinimizeOnScroll } from "../glass";
+import { MOTION } from "../motion";
 
 const FILTERS: { id: ChatFilter; label: string }[] = [
   { id: "all", label: "All" },
@@ -20,9 +22,16 @@ const FILTERS: { id: ChatFilter; label: string }[] = [
 
 export function ChatsPage() {
   const onScroll = useMinimizeOnScroll();
-  const { chats, typing } = useChats();
-  const [filter, setFilter] = useState<ChatFilter>("all");
-  const [query, setQuery] = useState("");
+  const { chats, typing, filter, setFilter, query, setQuery } = useChats();
+  // Replays the list entrance only when the tab changes. `n` is 0 until then, so the first load and
+  // typing in the search field never animate. `dir` is +1 when moving to a later tab, -1 to an earlier one.
+  const [swap, setSwap] = useState({ n: 0, dir: 1 as 1 | -1 });
+  function changeFilter(next: ChatFilter) {
+    if (next === filter) return;
+    const dir = FILTERS.findIndex((f) => f.id === next) > FILTERS.findIndex((f) => f.id === filter) ? 1 : -1;
+    setSwap((s) => ({ n: s.n + 1, dir }));
+    setFilter(next);
+  }
   const visible = filterChats(chats, filter, query);
   // On tablet and desktop the open conversation stays visible beside the list, so mark its row.
   const activeId = useMatch("/chat/:id")?.params.id;
@@ -52,28 +61,28 @@ export function ChatsPage() {
           </IonToolbar>
         </IonHeader>
 
-        <div className="chips" role="tablist" aria-label="Chat filters">
-          {FILTERS.map((f) => (
-            <IonChip key={f.id} role="tab" aria-selected={filter === f.id} className={filter === f.id ? "chip-on" : ""} onClick={() => setFilter(f.id)}>
-              {f.label}
-            </IonChip>
-          ))}
-        </div>
+        <AnimatedTabs items={FILTERS} value={filter} onChange={changeFilter} label="Chat filters" />
 
-        <IonList lines="inset">
+        {/* Keyed by the tab change so the rows remount and play their entrance; search edits keep the same key. */}
+        <IonList
+          lines="inset"
+          key={swap.n}
+          className={swap.n ? "list-enter" : undefined}
+          style={{ "--dir": swap.dir } as CSSProperties}
+        >
           {filter === "all" && !query && (
-            <IonItem button detail={false} className="archived">
+            <IonItem button detail={false} className="archived" style={{ "--i": 0 } as CSSProperties}>
               <IonIcon icon={archiveOutline} slot="start" />
               <IonLabel>Archived</IonLabel>
               <IonNote slot="end">2</IonNote>
             </IonItem>
           )}
 
-          {visible.map((c) => {
+          {visible.map((c, index) => {
             const last = lastMessage(c);
             const isTyping = typing[c.id];
             return (
-              <IonItemSliding key={c.id}>
+              <IonItemSliding key={c.id} style={{ "--i": Math.min(index + 1, MOTION.rowStaggerCap) } as CSSProperties}>
                 <IonItem
                   routerLink={`/chat/${c.id}`}
                   detail={false}
