@@ -9,6 +9,7 @@ npm workspaces for TypeScript. The Swift package and iOS app sit outside the npm
 | `apps/web` | Vite + React admin. Talks to the API through `src/api.ts`, which parses responses with the contract. |
 | `packages/design-system-ios` | Swift package: `Theme` models, `ThemeClient`, `ThemeStore`, `DS*` components (Button, Card, Badge, TextField, Toggle, Avatar). |
 | `apps/ios-showcase` | XcodeGen spec and app source. The `.xcodeproj` is generated, not committed. |
+| `apps/ionic-showcase` | Ionic React 9 + Vite gallery of the same components. `src/tokens.ts` maps theme tokens to Ionic CSS variables and `--ds-*` variables. iOS mode on every platform. Record SwiftUI vs Ionic differences in `docs/parity.md`. |
 | `openspec/` | Specs (current behavior) and changes (proposed work). |
 
 Rules:

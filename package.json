@@ -2,16 +2,29 @@
   "name": "uikit-monorepo",
   "private": true,
   "version": "0.1.0",
-  "engines": { "node": ">=22" },
-  "workspaces": ["apps/api", "apps/web", "packages/api-contract"],
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "apps/ionic-showcase",
+    "packages/api-contract"
+  ],
   "scripts": {
     "dev:api": "npm run dev -w @uikit/api",
     "dev:web": "npm run dev -w @uikit/web",
+    "dev:ionic": "npm run dev -w @uikit/ionic-showcase",
     "db:migrate": "npm run db:migrate -w @uikit/api",
     "db:seed": "npm run db:seed -w @uikit/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
     "test:ios": "swift test --package-path packages/design-system-ios"
+  },
+  "overrides": {
+    "@stencil/react-output-target": {
+      "html-react-parser": "^6.1.14"
+    }
   }
 }

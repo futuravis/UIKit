@@ -9,7 +9,8 @@
 Commands from the repo root:
 - `npm install`
 - `npm run db:migrate` applies pending migrations to `DATABASE_URL` (default `postgres://localhost:5432/uikit`). `npm run db:seed` migrates and seeds themes.
-- `npm run dev:api` serves on :3000. `npm run dev:web` serves on :5173 and proxies `/api`.
+- `npm run dev:api` serves on :3000. `npm run dev:web` serves on :5173 and `npm run dev:ionic` on :5175; both proxy `/api`.
+- Ionic: `@ionic/react` 9. Root `package.json` overrides `html-react-parser` to ^6 under `@stencil/react-output-target` (patched `domutils`); that parser is only used by Stencil SSR, which this app does not load.
 - `npm run typecheck`, `npm test`, `npm run build`
 - `npm run test:ios` needs Xcode (XCTest). It does not run with Command Line Tools alone. Xcode is installed on the owner's machine.
 - Build the showcase app: `cd apps/ios-showcase && xcodegen generate && xcodebuild -project Showcase.xcodeproj -scheme Showcase -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`
