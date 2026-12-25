@@ -1,9 +1,14 @@
-import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, IonPage, IonSearchbar, IonTitle, IonToolbar } from "@ionic/react";
+import {
+  IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonPage, IonRange, IonSearchbar, IonTitle, IonToolbar,
+} from "@ionic/react";
+import { useState } from "react";
+import { applyTint, DEFAULT_TINT, loadTint, saveTint } from "../glass";
 import {
   chatbubble, folderOpen, heart, helpCircle, key, list, lockClosed, megaphone, notifications, people, qrCodeOutline, star, swapVertical,
 } from "ionicons/icons";
 import { Avatar } from "../components/Avatar";
 import { ME } from "../data";
+import { useMinimizeOnScroll } from "../glass";
 
 const GROUPS: { icon: string; color: string; label: string; note?: string }[][] = [
   [
@@ -25,12 +30,19 @@ const GROUPS: { icon: string; color: string; label: string; note?: string }[][] 
 ];
 
 export function SettingsPage() {
+  const onScroll = useMinimizeOnScroll();
+  const [tint, setTint] = useState(loadTint);
+  const changeTint = (value: number) => {
+    setTint(value);
+    applyTint(value);
+    saveTint(value);
+  };
   return (
     <IonPage>
       <IonHeader translucent>
         <IonToolbar><IonTitle>Settings</IonTitle></IonToolbar>
       </IonHeader>
-      <IonContent fullscreen className="settings">
+      <IonContent fullscreen scrollEvents onIonScroll={onScroll} className="settings">
         <IonHeader collapse="condense">
           <IonToolbar><IonTitle size="large">Settings</IonTitle></IonToolbar>
           <IonToolbar><IonSearchbar placeholder="Search" /></IonToolbar>
@@ -49,6 +61,27 @@ export function SettingsPage() {
             <span slot="start" className="setting-icon" style={{ background: "#9B6BD6" }}><IonIcon icon={people} /></span>
             <IonLabel>Avatar</IonLabel>
           </IonItem>
+        </IonList>
+
+        <IonListHeader><IonLabel>Appearance</IonLabel></IonListHeader>
+        <IonList inset>
+          <IonItem lines="none">
+            <IonLabel>Liquid Glass</IonLabel>
+            <IonNote slot="end" className="tint-value">{tint === DEFAULT_TINT ? "Default" : `${Math.round(tint * 100)}%`}</IonNote>
+          </IonItem>
+          <div className="glass-setting">
+            <IonRange
+              aria-label="Liquid Glass transparency"
+              min={0}
+              max={1}
+              step={0.01}
+              value={tint}
+              ticks={false}
+              onIonInput={(e) => changeTint(Number(e.detail.value))}
+            />
+            <div className="ends"><span>Ultraclear</span><span>Tinted</span></div>
+            <div className="glass-preview"><span>Preview</span></div>
+          </div>
         </IonList>
 
         {GROUPS.map((g, i) => (

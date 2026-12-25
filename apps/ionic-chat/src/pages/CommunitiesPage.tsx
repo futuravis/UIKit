@@ -2,14 +2,16 @@ import { IonContent, IonHeader, IonIcon, IonItem, IonLabel, IonList, IonNote, Io
 import { add, chevronForward, megaphoneOutline, people } from "ionicons/icons";
 import { Avatar } from "../components/Avatar";
 import { COMMUNITIES } from "../data";
+import { useMinimizeOnScroll } from "../glass";
 
 export function CommunitiesPage() {
+  const onScroll = useMinimizeOnScroll();
   return (
     <IonPage>
       <IonHeader translucent>
         <IonToolbar><IonTitle>Communities</IonTitle></IonToolbar>
       </IonHeader>
-      <IonContent fullscreen>
+      <IonContent fullscreen scrollEvents onIonScroll={onScroll}>
         <IonHeader collapse="condense">
           <IonToolbar><IonTitle size="large">Communities</IonTitle></IonToolbar>
         </IonHeader>

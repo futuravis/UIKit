@@ -1,5 +1,6 @@
 import { IonApp, IonBadge, IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
+import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useLayout } from "./layout";
 import { totalUnread } from "./lib";
@@ -17,6 +18,8 @@ function Tabs() {
   const { chats } = useChats();
   const unread = totalUnread(chats);
   const { pathname } = useLocation();
+  // Tapping a tab restores the full tab bar, as in iOS.
+  useEffect(() => document.body.classList.remove("tabs-min"), [pathname]);
   return (
     <IonTabs>
       <IonRouterOutlet>

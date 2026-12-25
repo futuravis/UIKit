@@ -5,8 +5,10 @@ import { add, cameraOutline, checkmarkCircle, ellipsisHorizontalCircleOutline, p
 import { useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { CHANNELS, ME, STATUSES } from "../data";
+import { useMinimizeOnScroll } from "../glass";
 
 export function UpdatesPage() {
+  const onScroll = useMinimizeOnScroll();
   const [following, setFollowing] = useState<Record<string, boolean>>({});
   return (
     <IonPage>
@@ -16,7 +18,7 @@ export function UpdatesPage() {
           <IonTitle>Updates</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent fullscreen>
+      <IonContent fullscreen scrollEvents onIonScroll={onScroll}>
         <IonHeader collapse="condense">
           <IonToolbar><IonTitle size="large">Updates</IonTitle></IonToolbar>
           <IonToolbar><IonSearchbar placeholder="Search" /></IonToolbar>

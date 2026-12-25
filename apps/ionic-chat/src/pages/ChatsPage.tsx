@@ -9,6 +9,7 @@ import { Avatar } from "../components/Avatar";
 import { Ticks } from "../components/Ticks";
 import { filterChats, lastMessage, type ChatFilter } from "../lib";
 import { useChats } from "../store";
+import { useMinimizeOnScroll } from "../glass";
 
 const FILTERS: { id: ChatFilter; label: string }[] = [
   { id: "all", label: "All" },
@@ -18,6 +19,7 @@ const FILTERS: { id: ChatFilter; label: string }[] = [
 ];
 
 export function ChatsPage() {
+  const onScroll = useMinimizeOnScroll();
   const { chats, typing } = useChats();
   const [filter, setFilter] = useState<ChatFilter>("all");
   const [query, setQuery] = useState("");
@@ -40,7 +42,7 @@ export function ChatsPage() {
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen>
+      <IonContent fullscreen scrollEvents onIonScroll={onScroll}>
         <IonHeader collapse="condense">
           <IonToolbar>
             <IonTitle size="large">Chats</IonTitle>

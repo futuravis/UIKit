@@ -5,10 +5,12 @@ import {
 import { arrowDown, arrowUp, call, callOutline, informationCircleOutline, videocam, videocamOutline } from "ionicons/icons";
 import { Avatar } from "../components/Avatar";
 import { CALLS, FAVOURITE_CONTACTS, type CallKind } from "../data";
+import { useMinimizeOnScroll } from "../glass";
 
 const KIND_LABEL: Record<CallKind, string> = { incoming: "Incoming", outgoing: "Outgoing", missed: "Missed" };
 
 export function CallsPage() {
+  const onScroll = useMinimizeOnScroll();
   return (
     <IonPage>
       <IonHeader translucent>
@@ -18,7 +20,7 @@ export function CallsPage() {
           <IonButtons slot="end"><IonButton aria-label="New call" color="whatsapp"><IonIcon slot="icon-only" icon={call} /></IonButton></IonButtons>
         </IonToolbar>
       </IonHeader>
-      <IonContent fullscreen>
+      <IonContent fullscreen scrollEvents onIonScroll={onScroll}>
         <IonHeader collapse="condense">
           <IonToolbar><IonTitle size="large">Calls</IonTitle></IonToolbar>
           <IonToolbar><IonSearchbar placeholder="Search" /></IonToolbar>

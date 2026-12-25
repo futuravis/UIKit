@@ -1,0 +1,191 @@
+/*
+ * Liquid Glass (iOS 26, retuned in iOS 27), approximated for the web.
+ * Browsers can blur and saturate what is behind an element but cannot refract it,
+ * so this is a close look, not Apple's lens effect.
+ *
+ * --glass-fill is set from the Settings slider (src/glass.ts); 0.53 is the midpoint default.
+ */
+:root {
+  --glass-fill: 0.53;
+  --glass-base: 255 255 255;
+  --glass-blur: 22px;
+  --glass-sat: 190%;
+  /* iOS 27: darker edge for separation, brighter highlights lit from above. */
+  --glass-edge: 0 0 0 / 0.16;
+  --glass-highlight: 255 255 255 / 0.85;
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08);
+  --glass-selected: 0 0 0 / 0.07;
+  --tabbar-inset: 14px;
+  --tabbar-height: 62px;
+  --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-base: 30 32 36;
+    --glass-edge: 0 0 0 / 0.55;
+    --glass-highlight: 255 255 255 / 0.28;
+    --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
+    --glass-selected: 255 255 255 / 0.12;
+  }
+}
+
+/* The material. Applied to every glass surface below. */
+ion-tab-bar,
+ion-header ion-toolbar ion-buttons:has(> *),
+.composer ion-buttons:has(> *),
+.composer-input,
+.chips ion-chip,
+ion-searchbar .searchbar-input-container,
+.fab {
+  background: rgb(var(--glass-base) / var(--glass-fill));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow:
+    inset 0 1px 0.5px rgb(var(--glass-highlight)),          /* top highlight */
+    inset 0 -1px 0.5px rgb(var(--glass-highlight) / 0.45),   /* bottom highlight */
+    0 0 0 0.5px rgb(var(--glass-edge)),                      /* darker edge */
+    var(--glass-shadow);
+}
+
+/* ---------- Floating tab bar ---------- */
+ion-tabs > ion-tab-bar {
+  position: absolute;
+  left: var(--tabbar-inset);
+  right: var(--tabbar-inset);
+  bottom: calc(var(--ion-safe-area-bottom, 0px) + 12px);
+  height: var(--tabbar-height);
+  padding: 4px;
+  padding-bottom: 4px;
+  border-radius: 999px;
+  --background: transparent;
+  --border: 0;
+  z-index: 10;
+  transition: left .45s var(--spring), right .45s var(--spring), height .35s var(--spring), transform .35s var(--spring);
+}
+ion-tab-bar ion-tab-button {
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  /* The inset capsule is narrower than a full-width bar: no side padding so "Communities" fits. */
+  --padding-start: 0;
+  --padding-end: 0;
+  --ripple-color: transparent;
+  max-width: none;
+}
+ion-tab-bar ion-tab-button::part(native) {
+  border-radius: 999px;
+  transition: background-color .25s ease, transform .3s var(--spring);
+}
+/* Selected tab sits on its own lighter pill of glass. */
+ion-tab-bar ion-tab-button.tab-selected::part(native) {
+  background: rgb(var(--glass-selected));
+}
+ion-tab-bar ion-tab-button:active::part(native) { transform: scale(0.92); }
+ion-tab-bar ion-tab-button ion-label { font-size: 10px; font-weight: 600; letter-spacing: -0.1px; white-space: nowrap; margin-top: 2px; transition: opacity .2s ease, max-height .3s ease; max-height: 14px; }
+ion-tab-bar ion-tab-button ion-icon { font-size: 24px; transition: transform .3s var(--spring); }
+
+/* Minimized while scrolling down: narrower, shorter, icons only. */
+body.tabs-min ion-tabs > ion-tab-bar {
+  left: 18%;
+  right: 18%;
+  height: 50px;
+}
+body.tabs-min ion-tab-bar ion-tab-button ion-label { opacity: 0; max-height: 0; margin: 0; }
+body.tabs-min ion-tab-bar ion-tab-button ion-icon { transform: scale(0.9); }
+
+/* Tab content scrolls under the floating bar; leave room so the last row clears it. */
+ion-tabs ion-content {
+  --padding-bottom: calc(var(--tabbar-height) + 36px + var(--ion-safe-area-bottom, 0px));
+}
+
+/* ---------- Top toolbar: uniform scroll edge, grouped glass buttons ---------- */
+ion-header.header-translucent-ios .header-background {
+  /* Soft fade where content meets the bar (iOS 27 scroll edge), instead of a hard bar. */
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--ion-background-color, #fff) 82%, transparent) 0%,
+    color-mix(in srgb, var(--ion-background-color, #fff) 55%, transparent) 60%,
+    transparent 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+ion-header ion-toolbar {
+  --background: transparent;
+  --border-width: 0 !important;
+}
+ion-header ion-toolbar ion-buttons:has(> *) {
+  border-radius: 999px;
+  padding: 0 4px;
+  margin: 0 6px;
+  min-height: 40px;
+}
+ion-header ion-toolbar ion-buttons ion-button { --padding-start: 6px; --padding-end: 6px; }
+/* Back button: its own circle of glass, standard chevron, no "Back" label. */
+ion-header ion-toolbar ion-buttons:has(> ion-back-button) { padding: 0; width: 40px; justify-content: center; }
+ion-back-button { --icon-margin-end: 0; --padding-start: 0; --padding-end: 0; }
+
+/* ---------- Conversation: floating composer ---------- */
+.chat-page ion-footer .footer-background { display: none; }
+.chat-page ion-footer ion-toolbar.composer {
+  --background: transparent;
+  --border-width: 0 !important;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --padding-bottom: calc(8px + var(--ion-safe-area-bottom, 0px));
+}
+.composer ion-buttons:has(> *) { border-radius: 999px; min-height: 40px; padding: 0 2px; }
+.composer-input {
+  border: 0 !important;
+  border-radius: 22px !important;
+  --background: transparent;
+  margin: 0 6px;
+}
+.composer .send { box-shadow: 0 4px 14px rgb(29 170 97 / 0.45); }
+
+/* ---------- Chips, search, floating action buttons ---------- */
+.chips ion-chip {
+  --background: transparent;
+  border-radius: 999px;
+  transition: transform .3s var(--spring), color .2s ease;
+}
+.chips ion-chip:active { transform: scale(0.94); }
+.chips ion-chip.chip-on {
+  background: color-mix(in srgb, var(--chat-accent) 22%, rgb(var(--glass-base) / var(--glass-fill)));
+  --color: var(--chip-on-text);
+}
+ion-searchbar { --background: transparent; --box-shadow: none; }
+ion-searchbar .searchbar-input-container { border-radius: 999px; }
+ion-searchbar .searchbar-input { border-radius: 999px !important; }
+.fab { color: var(--ion-text-color); border-radius: 999px; }
+.fab.small { background: rgb(var(--glass-base) / var(--glass-fill)); }
+.fab:not(.small) { background: color-mix(in srgb, var(--chat-accent) 80%, rgb(var(--glass-base) / var(--glass-fill))); color: #fff; }
+.fab-stack { bottom: calc(var(--tabbar-height) + 40px + var(--ion-safe-area-bottom, 0px)); }
+
+/* ---------- Settings: transparency slider row ---------- */
+.glass-setting { padding: 6px 16px 14px; }
+.glass-setting .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--ion-color-medium); }
+.glass-preview {
+  margin-top: 10px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-weight: 600;
+  background: linear-gradient(135deg, #1DAA61, #3D7CF0 50%, #E5735C);
+  position: relative; overflow: hidden;
+}
+.glass-preview span {
+  padding: 8px 18px; border-radius: 999px; color: var(--ion-text-color);
+  background: rgb(var(--glass-base) / var(--glass-fill));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: inset 0 1px 0.5px rgb(var(--glass-highlight)), 0 0 0 0.5px rgb(var(--glass-edge)), var(--glass-shadow);
+}
+
+/* ---------- Accessibility ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-fill: 1 !important; --glass-blur: 0px; --glass-sat: 100%; }
+  ion-header.header-translucent-ios .header-background { background: var(--ion-background-color); -webkit-mask-image: none; mask-image: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --glass-edge: 0 0 0 / 0.7; --glass-fill: 0.92 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ion-tabs > ion-tab-bar, ion-tab-bar ion-tab-button::part(native), ion-tab-bar ion-tab-button ion-icon, .chips ion-chip { transition: none; }
+}

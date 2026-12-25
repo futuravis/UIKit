@@ -10,9 +10,13 @@ import "@ionic/react/css/typography.css";
 import "@ionic/react/css/padding.css";
 import "@ionic/react/css/palettes/dark.system.css";
 import "./theme.css";
+import "./glass.css";
+import { applyTint, loadTint } from "./glass";
 
 // iOS look on every platform, to compare against the native iPhone app.
 setupIonicReact({ mode: "ios" });
+// Restore the saved Liquid Glass transparency before the first paint.
+applyTint(loadTint());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
