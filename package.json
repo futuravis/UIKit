@@ -9,12 +9,14 @@
     "apps/api",
     "apps/web",
     "apps/ionic-showcase",
+    "apps/ionic-chat",
     "packages/api-contract"
   ],
   "scripts": {
     "dev:api": "npm run dev -w @uikit/api",
     "dev:web": "npm run dev -w @uikit/web",
     "dev:ionic": "npm run dev -w @uikit/ionic-showcase",
+    "dev:chat": "npm run dev -w @uikit/ionic-chat",
     "db:migrate": "npm run db:migrate -w @uikit/api",
     "db:seed": "npm run db:seed -w @uikit/api",
     "typecheck": "npm run typecheck --workspaces --if-present",

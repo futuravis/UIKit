@@ -15,6 +15,7 @@ PostgreSQL ── Fastify API ──┬── React admin (edit tokens, live pre
 | `apps/web` | React admin for editing themes and tokens |
 | `apps/ios-showcase` | iOS app that renders the design system with themes from the API |
 | `apps/ionic-showcase` | Ionic React version of the same gallery, for comparison ([parity](docs/parity.md)) |
+| `apps/ionic-chat` | Messaging-app UI in Ionic (v0.0.1): footer tabs, chat list, conversation, updates, calls, communities, settings. Mock data only. |
 | `packages/api-contract` | zod schemas shared by API and web |
 | `packages/design-system-ios` | Swift package: tokens, theme loading, SwiftUI components |
 | `openspec/` | Specs and change proposals (spec-driven workflow) |
@@ -34,6 +35,7 @@ npm run db:seed     # applies migrations and seeds light and dark themes into DA
 npm run dev:api     # http://localhost:3000
 npm run dev:web     # http://localhost:5173 (separate terminal)
 npm run dev:ionic   # http://localhost:5175 Ionic gallery (separate terminal)
+npm run dev:chat    # http://localhost:5176 Ionic messaging UI, no API needed
 ```
 
 `DATABASE_URL` defaults to `postgres://localhost:5432/uikit`. Tests use `TEST_DATABASE_URL` (default `postgres://localhost:5432/uikit_test`) and create a temporary schema per test. See `.env.example`.

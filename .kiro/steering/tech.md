@@ -10,6 +10,8 @@ Commands from the repo root:
 - `npm install`
 - `npm run db:migrate` applies pending migrations to `DATABASE_URL` (default `postgres://localhost:5432/uikit`). `npm run db:seed` migrates and seeds themes.
 - `npm run dev:api` serves on :3000. `npm run dev:web` serves on :5173 and `npm run dev:ionic` on :5175; both proxy `/api`.
+- New npm workspace gotcha: the first `npm install <pkgs> -w <new-workspace>` can report success without recording the packages. Check the workspace `package.json` afterwards and rerun if `dependencies` is missing.
+- Ionic tests: Ionic moves `aria-label` from `<ion-button>` to its inner `<button>`, and React sets web-component props as properties, not attributes. Select with `getByRole("button", { name })` or text, not `ion-button[aria-label=…]` or `[value=…]`.
 - Ionic: `@ionic/react` 9. Root `package.json` overrides `html-react-parser` to ^6 under `@stencil/react-output-target` (patched `domutils`); that parser is only used by Stencil SSR, which this app does not load.
 - `npm run typecheck`, `npm test`, `npm run build`
 - `npm run test:ios` needs Xcode (XCTest). It does not run with Command Line Tools alone. Xcode is installed on the owner's machine.
