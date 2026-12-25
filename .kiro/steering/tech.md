@@ -11,7 +11,8 @@ Commands from the repo root:
 - `npm run db:migrate` applies pending migrations to `DATABASE_URL` (default `postgres://localhost:5432/uikit`). `npm run db:seed` migrates and seeds themes.
 - `npm run dev:api` serves on :3000. `npm run dev:web` serves on :5173 and proxies `/api`.
 - `npm run typecheck`, `npm test`, `npm run build`
-- `npm run test:ios` needs Xcode (XCTest). It does not run with Command Line Tools alone.
+- `npm run test:ios` needs Xcode (XCTest). It does not run with Command Line Tools alone. Xcode is installed on the owner's machine.
+- Build the showcase app: `cd apps/ios-showcase && xcodegen generate && xcodebuild -project Showcase.xcodeproj -scheme Showcase -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build`
 
 Conventions:
 - Write endpoints (`POST`/`PUT`/`DELETE` under `/api`) require `Authorization: Bearer $API_TOKEN`; reads are public. `buildApp(db, { apiToken })` takes the token as an option.
