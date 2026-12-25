@@ -3,7 +3,7 @@ skillsScope: project
 
 context: |
   Monorepo for an iOS UI toolkit design system: SQLite DB, Fastify API, React admin web, Swift package.
-  Any change to the HTTP contract must cover packages/api-contract, apps/api, apps/web, and packages/design-system-ios.
+  Any change to the HTTP contract must cover packages/api-contract, apps/api, apps/web, and static-native/ios/design-system.
   Xcode may be unavailable on the machine; mark iOS app work that could not be built as unverified.
 
 rules:

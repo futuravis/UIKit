@@ -22,7 +22,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build --workspaces --if-present",
-    "test:ios": "swift test --package-path packages/design-system-ios"
+    "test:ios": "swift test --package-path static-native/ios/design-system"
   },
   "overrides": {
     "@stencil/react-output-target": {

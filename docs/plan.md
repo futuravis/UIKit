@@ -89,17 +89,21 @@ flowchart LR
 
 ```mermaid
 flowchart TB
+    subgraph native["static-native/ios (native SwiftUI)"]
+        DSI[design-system<br/>Swift package]
+        IOSS[showcase<br/>component gallery]
+        IOSA[chat app<br/>native iPhone, planned]
+    end
     subgraph apps
         API[api<br/>tokens and themes]
         WEB[web<br/>token admin]
-        IOSS[ios-showcase<br/>component gallery]
-        IOSA[ios-app<br/>native iPhone app]
-        ION[ionic-app<br/>existing app, imported with history]
+        ISH[ionic-showcase<br/>component gallery]
+        ICH[ionic-chat<br/>messaging UI]
+        ION[ionic-app<br/>existing app, planned import]
     end
     subgraph packages
-        TOK[tokens<br/>Swift, CSS, motion values]
-        DSI[design-system-ios]
-        DSN[design-system-ionic]
+        TOK[tokens<br/>Swift, CSS, motion values, planned]
+        DSN[design-system-ionic, planned]
         CON[api-contract]
     end
     SPEC[openspec/specs/components<br/>one spec per component]
@@ -114,7 +118,7 @@ flowchart TB
     CON --> WEB
 ```
 
-`apps/api`, `apps/web`, `apps/ios-showcase`, `packages/api-contract` and `packages/design-system-ios` already exist. The rest are planned.
+Native iOS projects live under `static-native/ios`. Already built: `static-native/ios/design-system`, `static-native/ios/showcase`, `apps/api`, `apps/web`, `apps/ionic-showcase`, `apps/ionic-chat` and `packages/api-contract`. The rest are planned.
 
 ## Open questions
 

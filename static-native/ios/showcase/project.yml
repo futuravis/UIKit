@@ -6,7 +6,7 @@ options:
     iOS: "16.0"
 packages:
   DesignSystem:
-    path: ../../packages/design-system-ios
+    path: ../design-system
 targets:
   Showcase:
     type: application

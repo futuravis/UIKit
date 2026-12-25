@@ -34,11 +34,11 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - run: swift test --package-path packages/design-system-ios
+      - run: swift test --package-path static-native/ios/design-system
       - name: Build showcase app for iOS Simulator
         run: |
           brew install xcodegen
-          cd apps/ios-showcase
+          cd static-native/ios/showcase
           xcodegen generate
           xcodebuild -project Showcase.xcodeproj -scheme Showcase \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

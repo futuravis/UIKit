@@ -11,7 +11,7 @@ How Kiro works in this repo. The owner wants autonomous, step-by-step delivery w
 ## Delivery loop for each feature
 1. **Propose**: `openspec new change <kebab-name>`. Write `proposal.md` (layers affected, out of scope), `design.md` when there is a real decision, delta specs under `specs/`, and `tasks.md` with a verification step per layer.
 2. **Apply**: implement the tasks in order and tick them off. Contract first, then DB, API, web, iOS.
-3. **Verify**: `npm run typecheck && npm test && npm run build`. For Swift run `swift build --package-path packages/design-system-ios`, plus `npm run test:ios` when Xcode exists.
+3. **Verify**: `npm run typecheck && npm test && npm run build`. For Swift run `swift build --package-path static-native/ios/design-system`, plus `npm run test:ios` when Xcode exists.
 4. **Archive**: `openspec archive <name> --yes` so the delta specs merge into `openspec/specs/`.
 5. **Commit and push**: one commit per feature on `main`, then check CI. The `gh` CLI is denied by a workspace permission rule, so do not run it. If CI status cannot be read another way, say so in the report. Fix CI failures before starting the next feature.
 

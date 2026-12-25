@@ -1,6 +1,6 @@
 # Parity matrix: SwiftUI reference vs Ionic
 
-Each row compares the Ionic component in `apps/ionic-showcase` with the SwiftUI component in `packages/design-system-ios`. See the per-component loop in [plan.md](plan.md).
+Each row compares the Ionic component in `apps/ionic-showcase` with the SwiftUI component in `static-native/ios/design-system`. See the per-component loop in [plan.md](plan.md).
 
 | Component | Ionic part | Match | Gap and workaround |
 | --- | --- | --- | --- |

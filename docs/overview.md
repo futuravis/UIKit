@@ -22,8 +22,8 @@ flowchart LR
 | API | `apps/api` | Fastify routes; `GET` is public, `POST`/`PUT`/`DELETE` need `Authorization: Bearer <API_TOKEN>` |
 | Contract | `packages/api-contract` | zod schemas shared by the API and web admin |
 | Web admin | `apps/web` | Edit themes and tokens with a live preview |
-| iOS package | `packages/design-system-ios` | SwiftUI components styled only through theme tokens |
-| Showcase app | `apps/ios-showcase` | Renders the component gallery with themes from the API |
+| iOS package | `static-native/ios/design-system` | SwiftUI components styled only through theme tokens |
+| Showcase app | `static-native/ios/showcase` | Renders the component gallery with themes from the API |
 
 ## Feature workflow
 
@@ -46,7 +46,7 @@ Commands for each step:
 | Step | Command |
 | --- | --- |
 | Propose | `openspec new change <name>` |
-| Verify | `npm run typecheck && npm test && npm run build` and `swift build --package-path packages/design-system-ios` |
+| Verify | `npm run typecheck && npm test && npm run build` and `swift build --package-path static-native/ios/design-system` |
 | Archive | `openspec archive <name> --yes` |
 
 ## Setup history

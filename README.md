@@ -13,11 +13,11 @@ PostgreSQL ── Fastify API ──┬── React admin (edit tokens, live pre
 | --- | --- |
 | `apps/api` | Fastify API and PostgreSQL schema (`migrations/`, seed) |
 | `apps/web` | React admin for editing themes and tokens |
-| `apps/ios-showcase` | iOS app that renders the design system with themes from the API |
+| `static-native/ios/showcase` | iOS app that renders the design system with themes from the API |
 | `apps/ionic-showcase` | Ionic React version of the same gallery, for comparison ([parity](docs/parity.md)) |
 | `apps/ionic-chat` | Messaging-app UI in Ionic (v0.0.1): chat list, conversation, updates, calls, communities, settings. One app that adapts to phone (footer tabs), iPad (split view) and web (rail + list + conversation). Mock data only. |
 | `packages/api-contract` | zod schemas shared by API and web |
-| `packages/design-system-ios` | Swift package: tokens, theme loading, SwiftUI components |
+| `static-native/ios/design-system` | Swift package: tokens, theme loading, SwiftUI components |
 | `openspec/` | Specs and change proposals (spec-driven workflow) |
 | `.kiro/steering/` | Project context for Kiro |
 | `docs/` | [Architecture, workflow and roadmap diagrams](docs/overview.md), [SwiftUI to Ionic plan](docs/plan.md) |
@@ -40,7 +40,7 @@ npm run dev:chat    # http://localhost:5176 Ionic messaging UI, no API needed
 
 `DATABASE_URL` defaults to `postgres://localhost:5432/uikit`. Tests use `TEST_DATABASE_URL` (default `postgres://localhost:5432/uikit_test`) and create a temporary schema per test. See `.env.example`.
 
-Checks: `npm run typecheck`, `npm test`, `npm run build`. iOS: `npm run test:ios` (needs Xcode), then see `apps/ios-showcase/README.md`.
+Checks: `npm run typecheck`, `npm test`, `npm run build`. iOS: `npm run test:ios` (needs Xcode), then see `static-native/ios/showcase/README.md`.
 
 ## API
 

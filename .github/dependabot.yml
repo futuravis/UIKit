@@ -11,7 +11,7 @@ updates:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: swift
-    directory: /packages/design-system-ios
+    directory: /static-native/ios/design-system
     schedule: { interval: weekly }
   - package-ecosystem: github-actions
     directory: /

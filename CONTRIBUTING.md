@@ -13,7 +13,7 @@ npm run dev:web    # terminal 2
 ## Before opening a pull request
 ```sh
 npm run typecheck && npm test && npm run build
-swift build --package-path packages/design-system-ios   # and `npm run test:ios` with Xcode
+swift build --package-path static-native/ios/design-system   # and `npm run test:ios` with Xcode
 ```
 
 ## Workflow
