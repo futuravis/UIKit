@@ -172,3 +172,62 @@ ion-tab-button ion-badge { font-size: 11px; min-width: 18px; }
 @media (prefers-reduced-motion: reduce) {
   .bubble, .send, .typing-bubble i, .chips ion-chip { animation: none; transition: none; }
 }
+
+/* ───────────── Responsive layouts: tablet split view and desktop rail ───────────── */
+:root {
+  --rail-bg: #F0F2F5;
+  --rail-hover: rgba(0, 0, 0, 0.06);
+  --rail-selected: rgba(0, 0, 0, 0.1);
+  --row-selected: #F0F2F5;
+  --pane-border: #E1E5E8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rail-bg: #1F2C34;
+    --rail-hover: rgba(255, 255, 255, 0.06);
+    --rail-selected: rgba(255, 255, 255, 0.12);
+    --row-selected: #2A3942;
+    --pane-border: #2A3942;
+  }
+}
+
+.shell { display: grid; height: 100%; width: 100%; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); background: var(--ion-background-color); }
+.shell.desktop { grid-template-columns: 72px minmax(340px, 420px) minmax(0, 1fr); }
+.pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.pane-body { position: relative; flex: 1; min-height: 0; }
+.sidebar { border-inline-end: 1px solid var(--pane-border); }
+/* Ionic pages are absolutely positioned: each one fills its column. */
+.pane-body > .ion-page, .pane-body > ion-content { position: absolute; inset: 0; }
+
+.sidebar .chat-row.selected { --background: var(--row-selected); }
+
+/* Tablet: tab bar under the list column, styled like the phone's footer. */
+.sidebar-tabs { display: flex; flex: none; border-top: 1px solid var(--pane-border); background: var(--ion-background-color); padding-bottom: env(safe-area-inset-bottom); }
+.sidebar-tabs a { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 7px 2px 6px; color: var(--ion-color-medium); text-decoration: none; font-size: 10px; }
+.sidebar-tabs a.selected { color: var(--ion-text-color); }
+.sidebar-tabs .icon-wrap, .rail .icon-wrap { position: relative; display: inline-grid; font-size: 24px; }
+.nav-badge { position: absolute; top: -6px; left: 55%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--chat-accent); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+
+/* Desktop: vertical rail. */
+.rail { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 12px 0; background: var(--rail-bg); border-inline-end: 1px solid var(--pane-border); }
+.rail-top, .rail-bottom { display: grid; gap: 6px; }
+.rail a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--ion-color-medium); transition: background-color .15s ease, color .15s ease; }
+.rail a:hover { background: var(--rail-hover); }
+.rail a.selected { background: var(--rail-selected); color: var(--ion-text-color); }
+.rail a:focus-visible, .sidebar-tabs a:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: 2px; }
+
+/* Empty conversation column */
+.empty-detail { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; gap: 8px; padding: 32px; color: var(--bubble-meta); }
+.empty-detail ion-icon { font-size: 72px; color: var(--chat-accent); opacity: .85; }
+.empty-detail h2 { margin: 8px 0 0; color: var(--bubble-text); font-weight: 600; }
+.empty-detail p { margin: 0; max-width: 360px; }
+.empty-detail .lock { font-size: 13px; margin-top: 12px; }
+
+/* Roomier conversation on wide screens */
+@media (min-width: 768px) {
+  .bubble { max-width: 65%; }
+  .thread { padding: 16px 5% 20px; }
+}
+@media (min-width: 1200px) {
+  .thread { padding-inline: 8%; }
+}

@@ -1,8 +1,9 @@
 import { IonApp, IonBadge, IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
-import { call, callOutline, chatbubbles, chatbubblesOutline, people, peopleOutline, settings, settingsOutline, sync, syncOutline } from "ionicons/icons";
-import { Navigate, Route, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useLayout } from "./layout";
 import { totalUnread } from "./lib";
+import { TABS } from "./nav";
 import { CallsPage } from "./pages/CallsPage";
 import { ChatPage } from "./pages/ChatPage";
 import { ChatsPage } from "./pages/ChatsPage";
@@ -10,14 +11,7 @@ import { CommunitiesPage } from "./pages/CommunitiesPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { UpdatesPage } from "./pages/UpdatesPage";
 import { ChatProvider, useChats } from "./store";
-
-const TABS = [
-  { tab: "updates", label: "Updates", icon: syncOutline, active: sync },
-  { tab: "calls", label: "Calls", icon: callOutline, active: call },
-  { tab: "communities", label: "Communities", icon: peopleOutline, active: people },
-  { tab: "chats", label: "Chats", icon: chatbubblesOutline, active: chatbubbles },
-  { tab: "settings", label: "Settings", icon: settingsOutline, active: settings },
-];
+import { WideShell } from "./WideShell";
 
 function Tabs() {
   const { chats } = useChats();
@@ -49,17 +43,39 @@ function Tabs() {
   );
 }
 
+/** Phone: stacked pages with a footer tab bar. Conversations sit outside the tabs so the bar hides. */
+function PhoneRoutes() {
+  return (
+    <IonRouterOutlet>
+      <Route path="/tabs/*" element={<Tabs />} />
+      <Route path="/chat/:id" element={<ChatPage />} />
+      <Route path="/" element={<Navigate to="/tabs/chats" replace />} />
+    </IonRouterOutlet>
+  );
+}
+
+/** Tablet and desktop: split view. `/` still redirects to the Chats tab. */
+function WideRoutes({ layout }: { layout: "tablet" | "desktop" }) {
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/tabs/chats" replace />} />
+      <Route path="*" element={<WideShell layout={layout} />} />
+    </Routes>
+  );
+}
+
+function Layouts() {
+  const layout = useLayout();
+  // The store and router live above this switch, so chats and the URL survive a resize.
+  return layout === "phone" ? <PhoneRoutes /> : <WideRoutes layout={layout} />;
+}
+
 export function App() {
   return (
     <IonApp>
       <ChatProvider>
         <IonReactRouter>
-          <IonRouterOutlet>
-            <Route path="/tabs/*" element={<Tabs />} />
-            {/* Conversations sit outside the tabs so the tab bar hides, as in the native app. */}
-            <Route path="/chat/:id" element={<ChatPage />} />
-            <Route path="/" element={<Navigate to="/tabs/chats" replace />} />
-          </IonRouterOutlet>
+          <Layouts />
         </IonReactRouter>
       </ChatProvider>
     </IonApp>

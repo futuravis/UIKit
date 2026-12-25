@@ -4,6 +4,7 @@ import {
 } from "@ionic/react";
 import { addCircle, archiveOutline, cameraOutline, ellipsisHorizontal, ellipsisHorizontalCircleOutline, notificationsOff, pin } from "ionicons/icons";
 import { useState } from "react";
+import { useMatch } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { Ticks } from "../components/Ticks";
 import { filterChats, lastMessage, type ChatFilter } from "../lib";
@@ -21,6 +22,8 @@ export function ChatsPage() {
   const [filter, setFilter] = useState<ChatFilter>("all");
   const [query, setQuery] = useState("");
   const visible = filterChats(chats, filter, query);
+  // On tablet and desktop the open conversation stays visible beside the list, so mark its row.
+  const activeId = useMatch("/chat/:id")?.params.id;
 
   return (
     <IonPage>
@@ -69,7 +72,13 @@ export function ChatsPage() {
             const isTyping = typing[c.id];
             return (
               <IonItemSliding key={c.id}>
-                <IonItem routerLink={`/chat/${c.id}`} detail={false} className="chat-row" data-chat={c.id}>
+                <IonItem
+                  routerLink={`/chat/${c.id}`}
+                  detail={false}
+                  className={`chat-row ${activeId === c.id ? "selected" : ""}`}
+                  data-chat={c.id}
+                  aria-current={activeId === c.id ? "true" : undefined}
+                >
                   <div slot="start"><Avatar name={c.name} group={c.group} /></div>
                   <IonLabel>
                     <div className="row-top">

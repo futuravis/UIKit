@@ -15,7 +15,7 @@ PostgreSQL ── Fastify API ──┬── React admin (edit tokens, live pre
 | `apps/web` | React admin for editing themes and tokens |
 | `apps/ios-showcase` | iOS app that renders the design system with themes from the API |
 | `apps/ionic-showcase` | Ionic React version of the same gallery, for comparison ([parity](docs/parity.md)) |
-| `apps/ionic-chat` | Messaging-app UI in Ionic (v0.0.1): footer tabs, chat list, conversation, updates, calls, communities, settings. Mock data only. |
+| `apps/ionic-chat` | Messaging-app UI in Ionic (v0.0.1): chat list, conversation, updates, calls, communities, settings. One app that adapts to phone (footer tabs), iPad (split view) and web (rail + list + conversation). Mock data only. |
 | `packages/api-contract` | zod schemas shared by API and web |
 | `packages/design-system-ios` | Swift package: tokens, theme loading, SwiftUI components |
 | `openspec/` | Specs and change proposals (spec-driven workflow) |

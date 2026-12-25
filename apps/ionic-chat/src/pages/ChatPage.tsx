@@ -6,12 +6,19 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Avatar } from "../components/Avatar";
 import { Ticks } from "../components/Ticks";
+import { useLayout } from "../layout";
 import { useChats } from "../store";
 
 const REPLIES = ["Sounds good 👍", "Got it, thanks!", "Let me check and get back to you", "😂", "Sure, see you then"];
 
+/** Keyed by chat id so the draft, timers and typing state never leak from one chat into the next. */
 export function ChatPage() {
   const { id = "" } = useParams();
+  return <Conversation key={id} id={id} />;
+}
+
+function Conversation({ id }: { id: string }) {
+  const wide = useLayout() !== "phone";
   const { chats, markRead, send: sendMessage, receive, setTyping, typing } = useChats();
   const chat = chats.find((c) => c.id === id);
   const [draft, setDraft] = useState("");
@@ -52,7 +59,7 @@ export function ChatPage() {
     <IonPage className="chat-page">
       <IonHeader translucent>
         <IonToolbar>
-          <IonButtons slot="start"><IonBackButton defaultHref="/tabs/chats" text="" /></IonButtons>
+          {!wide && <IonButtons slot="start"><IonBackButton defaultHref="/tabs/chats" text="" /></IonButtons>}
           <div className="chat-title" slot="start">
             <Avatar name={chat.name} group={chat.group} size={36} />
             <div>
