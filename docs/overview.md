@@ -76,6 +76,8 @@ flowchart TD
 
 ## Roadmap
 
+The product plan (SwiftUI reference, rebuilt in Ionic) is in [plan.md](plan.md).
+
 | # | Item | Status |
 | --- | --- | --- |
 | 1 | API authentication for write endpoints | Done |
