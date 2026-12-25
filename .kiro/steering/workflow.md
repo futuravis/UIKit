@@ -31,4 +31,4 @@ Work through these in order unless told otherwise.
 2. Repo hygiene: LICENSE, Dependabot, contribution notes (done). Branch protection needs `gh` or the GitHub web UI.
 3. More components: TextField, Toggle, Avatar (done)
 4. Showcase app on a simulator (needs Xcode)
-5. Deployment (needs hosting accounts and a Postgres decision)
+5. Deployment (needs hosting accounts). PostgreSQL 18 runs locally as a Homebrew service on `localhost:5432` with an empty `uikit` database; the app still uses SQLite until a Postgres migration change lands.
